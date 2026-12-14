@@ -140,6 +140,7 @@ builder.Services.ConfigureApplicationCookie(options =>
     // La demo endurece la cookie sin tocar el comportamiento productivo.
     if (demoModeOptions.Enabled)
     {
+        options.Cookie.Name = "TurneroDemo.Auth";
         options.Cookie.SameSite = Microsoft.AspNetCore.Http.SameSiteMode.Lax;
         options.Cookie.SecurePolicy = builder.Environment.IsDevelopment()
             ? CookieSecurePolicy.SameAsRequest

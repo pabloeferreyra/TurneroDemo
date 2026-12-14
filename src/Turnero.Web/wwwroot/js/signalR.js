@@ -1,4 +1,4 @@
-/// <reference path="https://cdnjs.cloudflare.com/ajax/libs/microsoft-signalr/9.0.6/signalr.min.js" />
+/// <reference path="https://cdnjs.cloudflare.com/ajax/libs/microsoft-signalr/11.0.0/signalr.min.js" />
 /// <reference path="../js/turn.js" />
 
 // connection
