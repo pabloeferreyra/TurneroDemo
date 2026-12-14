@@ -1,0 +1,46 @@
+﻿@inject SignInManager<IdentityUser> SignInManager
+@inject UserManager<IdentityUser> UserManager
+
+<div class="app-table-toolbar">
+	<label class="form-label mb-0" for="pageSize">Mostrar</label>
+	<select id="pageSize" class="form-select form-select-sm">
+		<option value="25" selected>25 filas</option>
+		<option value="50">50 filas</option>
+		<option value="-1">Todo</option>
+	</select>
+</div>
+
+<div class="app-table__wrapper">
+	<table id="visits" class="table table-hover align-middle mb-0">
+		<thead>
+			<tr>
+				<th>
+					<button type="button" class="btn btn-link p-0 sort-btn sortable" data-index="0" aria-sort="none">
+						Fecha <span class="sort-indicator ms-1"></span>
+					</button>
+				</th>
+				<th>
+					<button type="button" class="btn btn-link p-0 sort-btn sortable" data-index="1" aria-sort="none">
+						Médico <span class="sort-indicator ms-1"></span>
+					</button>
+				</th>
+				<th>
+					<button type="button" class="btn btn-link p-0 sort-btn sortable" data-index="2" aria-sort="none">
+						Motivo <span class="sort-indicator ms-1"></span>
+					</button>
+				</th>
+				<th>Acción</th>
+			</tr>
+		</thead>
+		<tbody id="visits-body">
+			<tr><td colspan="4" class="text-center">Cargando visitas...</td></tr>
+		</tbody>
+	</table>
+</div>
+
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mt-3">
+	<div id="pageInfoVisits" class="text-muted small"></div>
+	<nav aria-label="Paginación de visitas">
+		<ul id="visits-pagination" class="pagination pagination-sm mb-0"></ul>
+	</nav>
+</div>

@@ -1,0 +1,30 @@
+﻿@page
+@model ErrorModel
+@{
+    ViewData["Title"] = "Error";
+    Layout = "/Areas/Identity/Pages/_AuthLayout.cshtml";
+}
+
+<h2 class="auth-login__title">Ocurrió un error</h2>
+<p class="auth-login__subtitle">No pudimos procesar tu solicitud. Volvé a intentarlo en unos minutos.</p>
+
+@if (Model.ShowRequestId)
+{
+    <p class="auth-login__meta">
+        <strong>ID de la solicitud:</strong> <code>@Model.RequestId</code>
+    </p>
+}
+
+<div class="auth-login__note">
+    <h3>Modo desarrollo</h3>
+    <p>
+        Si cambiás el entorno a <strong>Development</strong> vas a ver información más detallada del error.
+        Este modo no debe estar habilitado en producción, porque puede exponer datos sensibles.
+        Para depurar de forma local, definí la variable de entorno <strong>ASPNETCORE_ENVIRONMENT</strong>
+        en <strong>Development</strong> y reiniciá la aplicación.
+    </p>
+</div>
+
+<p class="auth-login__alt">
+    <a asp-area="" asp-controller="Home" asp-action="Index">Volver a la aplicación</a>
+</p>

@@ -1,0 +1,267 @@
+@model PatientDetailsViewModel
+@{
+    var p = Model.Patient;
+    ViewData["Title"] = "Paciente " + Model.Patient.Name;
+    string[] methods = ["Index", "Edit", "Create"];
+    string peModalUrl = string.Format("/PersonalBackground/{0}?id={1}", methods[0], p.Id);
+    string naModalUrl = string.Format("/PerinatalBackground/{0}?id={1}", methods[0], p.Id);
+    string edModalUrl = string.Format("/Patients/{0}?id={1}", methods[1], p.Id);
+    string viModalUrl = string.Format("/Visits/{0}?id={1}", methods[2], p.Id);
+    string viUrl = string.Format("/Visits/{0}?id={1}", methods[0], p.Id);
+    string alModalUrl = string.Format("/Allergies/{0}?id={1}", methods[2], p.Id);
+    string alUrl = string.Format("/Allergies/{0}?id={1}", methods[0], p.Id);
+    string vaModalUrl = string.Format("/Vaccines/{0}?id={1}", methods[2], p.Id);
+    string vaUrl = string.Format("/Vaccines/{0}?id={1}", methods[0], p.Id);
+    string pmModalUrl = string.Format("/PermMed/{0}?id={1}", methods[2], p.Id);
+    string pmUrl = string.Format("/PermMed/{0}?id={1}", methods[0], p.Id);
+    string pdUrl = string.Format("/ParentsData/{0}?id={1}", methods[0], p.Id);
+    string gcUrl = string.Format("/GrowthChart/{0}?id={1}", methods[0], p.Id);
+    string gcModalUrl = string.Format("/GrowthChart/{0}?id={1}", methods[2], p.Id);
+    string vmModalUrl = string.Format("/Vademecum/Index");
+}
+<script>
+    window.reloadPatients = () => {
+        window.location.reload(true);
+    };
+</script>
+<input type="hidden" name="patientId" id="patientId" value="@Model.Patient.Id" />
+
+<div class="patient-profile">
+
+    <div class="app-page-header">
+        <div>
+            <span class="app-page-header__eyebrow">Historia clínica</span>
+            <h1 class="app-page-header__title">@Html.DisplayFor(model => model.Patient.Name)</h1>
+            <p class="app-page-header__subtitle">
+                DNI @Html.DisplayFor(model => model.Patient.Dni)
+                <span aria-hidden="true">·</span>
+                @Model.Age
+                @if (!string.IsNullOrWhiteSpace(p.SocialWork))
+                {
+                    <span aria-hidden="true">·</span>
+                    @Html.DisplayFor(model => model.Patient.SocialWork)
+                }
+            </p>
+        </div>
+        <div class="app-page-header__actions">
+            <a href="@Url.Action("Pdf", "Patients", new { id = p.Id })"
+               target="_blank"
+               rel="noopener"
+               class="btn btn-outline-primary">
+                <i class="bi bi-file-earmark-pdf" aria-hidden="true"></i> Descargar PDF
+            </a>
+            <button type="button"
+                    data-open-modal
+                    data-modal-id="GlobalModal"
+                    data-url="@edModalUrl"
+                    data-title="Editar paciente"
+                    class="btn btn-primary">
+                <i class="bi bi-pencil-square" aria-hidden="true"></i> Editar
+            </button>
+        </div>
+    </div>
+
+    <div class="patient-profile__tools-row">
+        <span class="patient-profile__tools-label">Herramientas clínicas</span>
+        <div class="patient-profile__tools" role="group" aria-label="Herramientas clínicas">
+            <button type="button"
+                    data-open-modal
+                    data-modal-id="GlobalModal"
+                    class="btn btn-sm btn-outline-primary"
+                    data-url="@peModalUrl"
+                    data-title="Antecedentes personales">
+                <i class="bi bi-clipboard2-pulse" aria-hidden="true"></i> Ant. personales
+            </button>
+            <button type="button"
+                    data-open-modal
+                    data-modal-id="GlobalModal"
+                    class="btn btn-sm btn-outline-primary"
+                    data-url="@naModalUrl"
+                    data-title="Antecedentes perinatales">
+                <i class="bi bi-person-heart" aria-hidden="true"></i> Ant. perinatales
+            </button>
+            <a class="btn btn-sm btn-outline-primary"
+               href="~/extras/optotipos.pdf"
+               target="_blank"
+               rel="noopener">
+                <i class="bi bi-eyeglasses" aria-hidden="true"></i> Optotipos
+            </a>
+            <button type="button"
+                    data-open-modal
+                    data-modal-id="GlobalModal"
+                    class="btn btn-sm btn-outline-primary"
+                    data-url="@vmModalUrl"
+                    data-title="Vademecum">
+                <i class="bi bi-capsule" aria-hidden="true"></i> Vademecum
+            </button>
+        </div>
+    </div>
+
+    <section class="patient-profile__summary app-card" aria-label="Datos del paciente">
+        <div class="app-card__header">
+            <h2 class="app-card__title">Datos personales</h2>
+        </div>
+
+        <div class="patient-profile__grid">
+            <div class="patient-profile__field">
+                <h3><i class="bi bi-person-vcard" aria-hidden="true"></i> DNI</h3>
+                <p>@Html.DisplayFor(model => model.Patient.Dni)</p>
+            </div>
+
+            <div class="patient-profile__field">
+                <h3><i class="bi bi-calendar3" aria-hidden="true"></i> Fecha de nacimiento</h3>
+                <p>@Html.DisplayFor(model => model.Patient.BirthDate) <span class="patient-profile__meta">(@Model.Age)</span></p>
+            </div>
+
+            <div class="patient-profile__field">
+                <h3><i class="bi bi-droplet" aria-hidden="true"></i> Grupo sanguíneo</h3>
+                <p>@Html.DisplayFor(model => model.Patient.BloodType)</p>
+            </div>
+
+            <div class="patient-profile__field">
+                <h3><i class="bi bi-telephone" aria-hidden="true"></i> Teléfono</h3>
+                <p>@Html.DisplayFor(model => model.Patient.ContactInfo.Phone)</p>
+            </div>
+
+            <div class="patient-profile__field">
+                <h3><i class="bi bi-envelope" aria-hidden="true"></i> Email</h3>
+                <p>@Html.DisplayTextFor(model => model.Patient.ContactInfo.Email)</p>
+            </div>
+
+            <div class="patient-profile__field">
+                <h3><i class="bi bi-geo-alt" aria-hidden="true"></i> Dirección</h3>
+                <p>@Html.DisplayFor(model => model.Patient.ContactInfo.Address)</p>
+            </div>
+
+            <div class="patient-profile__field">
+                <h3><i class="bi bi-building" aria-hidden="true"></i> Ciudad</h3>
+                <p>@Html.DisplayFor(model => model.Patient.ContactInfo.City)</p>
+            </div>
+
+            <div class="patient-profile__field">
+                <h3><i class="bi bi-mailbox" aria-hidden="true"></i> Código postal</h3>
+                <p>@Html.DisplayFor(model => model.Patient.ContactInfo.PostalCode)</p>
+            </div>
+
+            <div class="patient-profile__field">
+                <h3><i class="bi bi-hospital" aria-hidden="true"></i> Obra social</h3>
+                <p>@Html.DisplayFor(model => model.Patient.SocialWork)</p>
+            </div>
+
+            <div class="patient-profile__field">
+                <h3><i class="bi bi-hash" aria-hidden="true"></i> Número de afiliado</h3>
+                <p>@Html.DisplayFor(model => model.Patient.AffiliateNumber)</p>
+            </div>
+        </div>
+    </section>
+
+    <div class="patient-profile__record app-card">
+        <div class="patient-profile__record-header">
+            <ul class="nav nav-tabs" role="tablist" id="myTabs">
+                <li class="nav-item">
+                    <button type="button" class="nav-link" id="visitsTab" role="tab" aria-selected="false" aria-controls="tabContent"
+                            data-url='@viUrl'>
+                        <i class="bi bi-calendar2-week" aria-hidden="true"></i>
+                        Visitas
+                    </button>
+                </li>
+                <li class="nav-item">
+                    <button type="button" class="nav-link" id="allergiesTab" role="tab" aria-selected="false" aria-controls="tabContent"
+                            data-url='@alUrl'>
+                        <i class="bi bi-virus" aria-hidden="true"></i>
+                        Alergias
+                    </button>
+                </li>
+                <li class="nav-item">
+                    <button type="button" class="nav-link" id="parentsTab" role="tab" aria-selected="false" aria-controls="tabContent"
+                            data-url='@pdUrl'>
+                        <i class="bi bi-people" aria-hidden="true"></i>
+                        Familia
+                    </button>
+                </li>
+                <li class="nav-item">
+                    <button type="button" class="nav-link" id="vaccinesTab" role="tab" aria-selected="false" aria-controls="tabContent"
+                            data-url='@vaUrl'>
+                        <i class="bi bi-thermometer-half" aria-hidden="true"></i>
+                        Vacunas
+                    </button>
+                </li>
+                <li class="nav-item">
+                    <button type="button" class="nav-link" id="permMedTab" role="tab" aria-selected="false" aria-controls="tabContent"
+                            data-url='@pmUrl'>
+                        <i class="bi bi-capsule-pill" aria-hidden="true"></i>
+                        Medicación permanente
+                    </button>
+                </li>
+                <li class="nav-item">
+                    <button type="button" class="nav-link" id="growthChartsTab" role="tab" aria-selected="false" aria-controls="tabContent"
+                            data-url='@gcUrl'>
+                        <i class="bi bi-graph-up" aria-hidden="true"></i>
+                        Tablas de crecimiento
+                    </button>
+                </li>
+            </ul>
+
+            <div class="dropdown patient-profile__create">
+                <button type="button" class="btn btn-sm btn-primary dropdown-toggle"
+                        id="patientCreateMenu" data-bs-toggle="dropdown" aria-expanded="false">
+                    <i class="bi bi-plus-lg" aria-hidden="true"></i>
+                    Nuevo registro
+                </button>
+                <ul class="dropdown-menu dropdown-menu-end" aria-labelledby="patientCreateMenu">
+                    <li>
+                        <button data-open-modal data-modal-id="GlobalModal" data-url="@viModalUrl"
+                                data-title="Nueva visita" class="dropdown-item">
+                            <i class="bi bi-calendar2-plus" aria-hidden="true"></i> Visita
+                        </button>
+                    </li>
+                    <li>
+                        <button data-open-modal data-modal-id="GlobalModal" data-url="@alModalUrl"
+                                data-title="Nueva alergia" class="dropdown-item">
+                            <i class="bi bi-virus" aria-hidden="true"></i> Alergia
+                        </button>
+                    </li>
+                    <li>
+                        <button data-open-modal data-modal-id="GlobalModal" data-url="@vaModalUrl"
+                                data-title="Nueva vacuna" class="dropdown-item">
+                            <i class="bi bi-thermometer-half" aria-hidden="true"></i> Vacuna
+                        </button>
+                    </li>
+                    <li>
+                        <button data-open-modal data-modal-id="GlobalModal" data-url="@pmModalUrl"
+                                data-title="Nueva medicación permanente" class="dropdown-item">
+                            <i class="bi bi-capsule-pill" aria-hidden="true"></i> Medicación permanente
+                        </button>
+                    </li>
+                    <li>
+                        <button data-open-modal data-modal-id="GlobalModal" data-url="@gcModalUrl"
+                                data-title="Nuevo registro de crecimiento" class="dropdown-item">
+                            <i class="bi bi-graph-up-arrow" aria-hidden="true"></i> Registro de crecimiento
+                        </button>
+                    </li>
+                </ul>
+            </div>
+        </div>
+
+        <div class="tab-content" id="myTabContent">
+            <div id="tabContent" role="tabpanel" aria-live="polite" tabindex="0"></div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script src="~/js/parentsData.js" asp-append-version="true"></script>
+    <script src="~/js/patients.js" asp-append-version="true"></script>
+    <script src="~/js/visits.js" asp-append-version="true"></script>
+    <script src="~/js/allergies.js" asp-append-version="true"></script>
+    <script src="~/js/vaccines.js" asp-append-version="true"></script>
+    <script src="~/js/permMed.js" asp-append-version="true"></script>
+    <script src="~/js/personalBackground.js" asp-append-version="true"></script>
+    <script src="~/js/perinatalBackground.js" asp-append-version="true"></script>
+    <script src="~/js/congError.js" asp-append-version="true"></script>
+    <script src="/js/growthCharts.js" asp-append-version="true"></script>
+
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+}

@@ -1,0 +1,13 @@
+﻿@page
+@model LogoutModel
+@{
+    ViewData["Title"] = "Sesión cerrada";
+    Layout = "/Areas/Identity/Pages/_AuthLayout.cshtml";
+}
+
+<h2 class="auth-login__title">Sesión cerrada</h2>
+<p class="auth-login__subtitle">Cerraste sesión correctamente en Turnero.</p>
+
+<p class="auth-login__alt">
+    <a asp-page="./Login">Ingresar nuevamente</a>
+</p>

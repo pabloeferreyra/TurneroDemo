@@ -1,0 +1,27 @@
+@using Turnero.Web.Models
+@using Microsoft.AspNetCore.Identity
+@inject SignInManager<IdentityUser> SignInManager
+@inject UserManager<IdentityUser> UserManager
+
+<div class="agenda-toolbar d-flex align-items-center mb-3">
+    <div>
+        <button type="button" id="btnExportExcel" class="btn btn-outline-primary">
+            <i class="bi bi-file-earmark-excel" aria-hidden="true"></i>
+            Exportar Excel
+        </button>
+    </div>
+    <div>
+        <button type="button" id="btnExportPdf" class="btn btn-outline-primary">
+            <i class="bi bi-file-earmark-pdf" aria-hidden="true"></i>
+            Exportar PDF
+        </button>
+    </div>
+</div>
+<div class="agenda-heading">
+    <div>
+        <span class="agenda-heading__eyebrow">Agenda del día</span>
+        <h2 id="agendaDateTitle">Turnos</h2>
+    </div>
+    <span id="agendaCount" class="agenda-count" aria-live="polite">0 turnos</span>
+</div>
+<div id="turns-agenda" class="turns-agenda" role="region" aria-labelledby="agendaDateTitle"></div>

@@ -1,0 +1,14 @@
+﻿@{
+    Layout = "/Areas/Identity/Pages/_AuthLayout.cshtml";
+    ViewData["AuthEmbedded"] = true;
+}
+
+<nav class="auth-nav" aria-label="Cuenta">
+    <partial name="_ManageNav" />
+</nav>
+
+@RenderBody()
+
+@section Scripts {
+    @RenderSection("Scripts", required: false)
+}

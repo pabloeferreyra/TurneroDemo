@@ -1,0 +1,66 @@
+@model TurnCreateViewModel
+
+<form method="post" id="CreateForm" class="turn-form">
+    <div class="modal-body row">
+
+        <div class="form-group col-md-4 col-sm-12">
+            <label class="form-label" for="Name">Nombre</label>
+            <input asp-for="Name" id="Name" class="form-control" />
+            <span id="clientValidation" class="text-danger turn-form__error"></span>
+        </div>
+
+        <div class="form-group col-md-4 col-sm-12">
+            <label class="form-label" for="Dni">DNI</label>
+            <input asp-for="Dni" id="Dni" class="form-control" />
+            <span id="dniValidation" class="text-danger turn-form__error"></span>
+        </div>
+
+        <div class="form-group col-md-4 col-sm-12">
+            <label class="form-label" for="medicIdCreate">Médico</label>
+            <select asp-for="MedicId" id="medicIdCreate"
+                    class="form-control medicId"
+                    asp-items="@Model.MedicSelectList">
+                <option value="" selected>== Seleccione un profesional ==</option>
+            </select>
+        </div>
+
+        <div class="form-group col-md-4 col-sm-12">
+            <label class="form-label" for="DateTurnCreate">Fecha</label>
+            <input asp-for="Date" id="DateTurnCreate" type="text" class="form-control" autocomplete="off" />
+        </div>
+
+        <div class="form-group col-md-4 col-sm-12">
+            <label class="form-label" for="timeTurnCreate">Hora</label>
+            <select asp-for="TimeId" id="timeTurnCreate"
+                    class="form-control"
+                    asp-items="@Model.TimeSelectList">
+                <option value="" selected>== Seleccione un horario ==</option>
+            </select>
+            <span id="timeValidation" class="text-danger turn-form__error"></span>
+        </div>
+
+        <div class="form-group col-md-4 col-sm-12">
+            <label class="form-label" for="socialWorkCreate">Obra social</label>
+            <input asp-for="SocialWork" id="socialWorkCreate" class="form-control" />
+        </div>
+
+        <div class="form-group col-12">
+            <label class="form-label" for="reasonCreate">Motivo</label>
+            <input asp-for="Reason" id="reasonCreate" class="form-control" />
+        </div>
+
+    </div>
+
+    <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cerrar</button>
+        <button type="submit" id="btnCrearTurno" class="btn btn-primary">Crear turno</button>
+    </div>
+</form>
+
+
+
+@section Scripts {
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+}

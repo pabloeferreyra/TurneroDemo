@@ -1,0 +1,103 @@
+@model DemoIndexViewModel
+@{
+    ViewData["Title"] = "Demo de Turnero";
+    ViewData["BodyClass"] = "app-body--guest";
+}
+
+<div class="app-page-header">
+    <div>
+        <span class="app-page-header__eyebrow">Demostración</span>
+        <h1 class="app-page-header__title">Conocé Turnero desde dos perspectivas</h1>
+        <p class="app-page-header__subtitle">
+            Elegí un perfil y entrá a una instancia de demostración con datos ficticios.
+        </p>
+    </div>
+</div>
+
+@if (!Model.IsAvailable)
+{
+    <div class="alert alert-warning" role="alert">
+        <i class="bi bi-exclamation-triangle" aria-hidden="true"></i>
+        La demostración no está disponible en este momento.
+    </div>
+}
+else
+{
+    <div class="row g-3">
+        <div class="col-12 col-lg-6">
+            <div class="app-card h-100">
+                <div class="app-card__body d-flex flex-column h-100">
+                    <span class="app-stat-card__label">Recepción</span>
+                    <h2 class="app-card__title">Recepción</h2>
+                    <p class="app-card__subtitle">
+                        Explorá la agenda, organizá los turnos y descubrí cómo simplificar la gestión administrativa del consultorio.
+                    </p>
+                    <form method="post" asp-controller="Demo" asp-action="Access" class="mt-auto demo-access-form">
+                        <input type="hidden" name="profile" value="Ingreso" />
+                        <button type="submit" class="btn btn-primary btn-lg w-100" data-demo-submit>
+                            <span data-demo-label>Probar como Recepción</span>
+                            <span class="spinner-border spinner-border-sm ms-2 d-none" data-demo-spinner aria-hidden="true"></span>
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+        <div class="col-12 col-lg-6">
+            <div class="app-card h-100">
+                <div class="app-card__body d-flex flex-column h-100">
+                    <span class="app-stat-card__label">Médico</span>
+                    <h2 class="app-card__title">Médico</h2>
+                    <p class="app-card__subtitle">
+                        Conocé la experiencia del profesional y explorá la información de sus pacientes.
+                    </p>
+                    <form method="post" asp-controller="Demo" asp-action="Access" class="mt-auto demo-access-form">
+                        <input type="hidden" name="profile" value="Medico" />
+                        <button type="submit" class="btn btn-primary btn-lg w-100" data-demo-submit>
+                            <span data-demo-label>Probar como Médico</span>
+                            <span class="spinner-border spinner-border-sm ms-2 d-none" data-demo-spinner aria-hidden="true"></span>
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <p class="text-muted small mt-4 mb-0">
+        La demostración usa datos ficticios. Algunas acciones de escritura están deshabilitadas.
+    </p>
+}
+
+@section Scripts {
+    @if (Model.IsAvailable)
+    {
+        <script>
+            (function () {
+                var forms = document.querySelectorAll('.demo-access-form');
+                var busy = false;
+
+                forms.forEach(function (form) {
+                    form.addEventListener('submit', function () {
+                        if (busy) {
+                            event.preventDefault();
+                            return;
+                        }
+
+                        busy = true;
+                        forms.forEach(function (other) {
+                            other.querySelectorAll('[data-demo-submit]').forEach(function (button) {
+                                button.disabled = true;
+                            });
+                        });
+
+                        var button = form.querySelector('[data-demo-submit]');
+                        var label = form.querySelector('[data-demo-label]');
+                        var spinner = form.querySelector('[data-demo-spinner]');
+                        if (label) { label.textContent = 'Ingresando…'; }
+                        if (spinner) { spinner.classList.remove('d-none'); }
+                        if (button) { button.setAttribute('aria-busy', 'true'); }
+                    });
+                });
+            })();
+        </script>
+    }
+}

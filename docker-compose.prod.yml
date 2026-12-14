@@ -1,0 +1,20 @@
+version: "3.9"
+
+services:
+  turnero-app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: turnero-app:prod
+    container_name: turnero-app
+    restart: unless-stopped
+    network_mode: host
+    env_file:
+      - .env
+    environment:
+      ASPNETCORE_ENVIRONMENT: Production
+    volumes:
+      - ./.env:/app/.env:ro
+    cpus: "1.0"
+    mem_limit: 1536m
+    mem_reservation: 512m

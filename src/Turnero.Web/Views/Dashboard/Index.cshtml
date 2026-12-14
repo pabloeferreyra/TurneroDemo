@@ -1,0 +1,385 @@
+﻿@model DashboardIndexViewModel
+@{
+    ViewData["Title"] = "Dashboard";
+}
+
+@Html.AntiForgeryToken()
+
+<div class="container-fluid">
+    <!-- Header -->
+    <header class="app-page-header">
+        <div>
+            <span class="app-page-header__eyebrow">Panel de control</span>
+            <h1 class="app-page-header__title">Dashboard de Turnos</h1>
+            <p class="app-page-header__subtitle">Visualización de turnos por día, médico y horario</p>
+        </div>
+    </header>
+
+    <!-- Date Range Filter -->
+    <section class="app-card mb-4" aria-label="Filtros del dashboard">
+        <div class="app-card__body">
+            <form id="dashboardFilter" class="row g-3 align-items-end">
+                <div class="col-12 col-sm-6 col-xl-3">
+                    <label for="startDate" class="form-label">Fecha inicio</label>
+                    <input type="text" id="startDate" class="form-control" value="@Model.StartDate" />
+                </div>
+                <div class="col-12 col-sm-6 col-xl-3">
+                    <label for="endDate" class="form-label">Fecha fin</label>
+                    <input type="text" id="endDate" class="form-control" value="@Model.EndDate" />
+                </div>
+                <div class="col-12 col-sm-6 col-xl-3">
+                    <label for="medicFilter" class="form-label">Médico</label>
+                    <select id="medicFilter" class="form-control" asp-items="@Model.MedicSelectList">
+                        <option value="">Todos los médicos</option>
+                    </select>
+                </div>
+                <div class="col-12 col-sm-6 col-xl-3">
+                    <div class="d-flex flex-wrap gap-2">
+                        <button type="submit" class="btn btn-primary flex-grow-1">
+                            <i class="bi bi-search" aria-hidden="true"></i>Actualizar
+                        </button>
+                        <button type="button" id="btnLast7" class="btn btn-outline-primary" title="Últimos 7 días">7d</button>
+                        <button type="button" id="btnLast30" class="btn btn-outline-primary" title="Últimos 30 días">30d</button>
+                        <button type="button" id="btnLast90" class="btn btn-outline-primary" title="Últimos 90 días">90d</button>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </section>
+
+    <!-- Loading overlay -->
+    <div id="dashboardLoading" class="dashboard-loading d-none" role="status" aria-live="polite">
+        <div class="spinner-border app-spinner" role="status">
+            <span class="visually-hidden">Cargando...</span>
+        </div>
+        <p class="text-muted mb-0">Cargando datos del dashboard...</p>
+    </div>
+
+    <!-- Summary Cards -->
+    <div id="summaryCards" class="row g-3 mb-4">
+        <div class="col-6 col-lg-3">
+            <div class="app-stat-card">
+                <div class="app-stat-card__top">
+                    <span class="app-stat-card__label">Total Turnos</span>
+                    <span class="app-stat-card__icon app-stat-card__icon--primary" aria-hidden="true">
+                        <i class="bi bi-calendar-check"></i>
+                    </span>
+                </div>
+                <div class="app-stat-card__value" id="totalTurns">0</div>
+                <div class="app-stat-card__meta">En el período seleccionado</div>
+            </div>
+        </div>
+        <div class="col-6 col-lg-3">
+            <div class="app-stat-card">
+                <div class="app-stat-card__top">
+                    <span class="app-stat-card__label">Ingresados</span>
+                    <span class="app-stat-card__icon app-stat-card__icon--success" aria-hidden="true">
+                        <i class="bi bi-check-circle"></i>
+                    </span>
+                </div>
+                <div class="app-stat-card__value text-success" id="totalAccessed">0</div>
+                <div class="app-stat-card__meta">Turnos ya atendidos</div>
+            </div>
+        </div>
+        <div class="col-6 col-lg-3">
+            <div class="app-stat-card">
+                <div class="app-stat-card__top">
+                    <span class="app-stat-card__label">Pendientes</span>
+                    <span class="app-stat-card__icon app-stat-card__icon--warning" aria-hidden="true">
+                        <i class="bi bi-hourglass-split"></i>
+                    </span>
+                </div>
+                <div class="app-stat-card__value text-warning" id="totalPending">0</div>
+                <div class="app-stat-card__meta">Aún sin ingresar</div>
+            </div>
+        </div>
+        <div class="col-6 col-lg-3">
+            <div class="app-stat-card">
+                <div class="app-stat-card__top">
+                    <span class="app-stat-card__label">Profesional</span>
+                    <span class="app-stat-card__icon app-stat-card__icon--neutral" aria-hidden="true">
+                        <i class="bi bi-person-badge"></i>
+                    </span>
+                </div>
+                <div class="app-stat-card__value app-stat-card__value--name" id="busiestMedic">-</div>
+                <div class="app-stat-card__meta" id="busiestMedicLabel">Médico + ocupado</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Charts Row 1 -->
+    <div class="row g-3 mb-4">
+        <div class="col-12 col-lg-8">
+            <article class="card app-chart-card h-100">
+                <div class="app-chart-card__header">
+                    <h2 class="app-chart-card__title">
+                        <i class="bi bi-calendar3" aria-hidden="true"></i>Turnos por día
+                    </h2>
+                </div>
+                <div class="app-chart-card__body">
+                    <div class="app-chart app-chart--md">
+                        <canvas id="turnsPerDayChart" height="280" role="img" aria-label="Gráfico de turnos por día"></canvas>
+                    </div>
+                </div>
+            </article>
+        </div>
+        <div class="col-12 col-lg-4">
+            <article class="card app-chart-card h-100">
+                <div class="app-chart-card__header">
+                    <h2 class="app-chart-card__title">
+                        <i class="bi bi-pie-chart" aria-hidden="true"></i>Ingresados vs Pendientes
+                    </h2>
+                </div>
+                <div class="app-chart-card__body">
+                    <div class="app-chart app-chart--md">
+                        <canvas id="accessedPieChart" height="280" role="img" aria-label="Gráfico de turnos ingresados versus pendientes"></canvas>
+                    </div>
+                </div>
+            </article>
+        </div>
+    </div>
+
+    <!-- Charts Row 2 -->
+    <div class="row g-3 mb-4">
+        <div class="col-12 col-lg-5">
+            <article class="card app-chart-card h-100">
+                <div class="app-chart-card__header">
+                    <h2 class="app-chart-card__title">
+                        <i class="bi bi-people" aria-hidden="true"></i>Turnos por médico
+                    </h2>
+                </div>
+                <div class="app-chart-card__body">
+                    <div class="app-chart">
+                        <canvas id="turnsPerMedicChart" height="300" role="img" aria-label="Gráfico de turnos por médico"></canvas>
+                    </div>
+                </div>
+            </article>
+        </div>
+        <div class="col-12 col-lg-7">
+            <article class="card app-chart-card h-100">
+                <div class="app-chart-card__header">
+                    <h2 class="app-chart-card__title">
+                        <i class="bi bi-clock" aria-hidden="true"></i>Turnos por horario
+                    </h2>
+                </div>
+                <div class="app-chart-card__body">
+                    <div class="app-chart">
+                        <canvas id="turnsPerTimeSlotChart" height="300" role="img" aria-label="Gráfico de turnos por horario"></canvas>
+                    </div>
+                </div>
+            </article>
+        </div>
+    </div>
+
+    <!-- Highlights Row -->
+    <div class="row g-3 mb-4">
+        <div class="col-12 col-lg-6">
+            <article class="card app-chart-card h-100">
+                <div class="app-chart-card__header">
+                    <h2 class="app-chart-card__title">
+                        <i class="bi bi-grid-3x3-gap" aria-hidden="true"></i>Día más / menos concurrido
+                    </h2>
+                </div>
+                <div class="app-chart-card__body">
+                    <div class="row g-3 h-100">
+                        <div class="col-6">
+                            <div class="app-highlight app-highlight--up">
+                                <span class="app-highlight__icon" aria-hidden="true">
+                                    <i class="bi bi-arrow-up-circle"></i>
+                                </span>
+                                <span class="app-highlight__day" id="busiestDayName">-</span>
+                                <span class="app-highlight__count" id="busiestDayCount">0</span>
+                                <span class="app-highlight__meta">turnos (día pico)</span>
+                            </div>
+                        </div>
+                        <div class="col-6">
+                            <div class="app-highlight app-highlight--down">
+                                <span class="app-highlight__icon" aria-hidden="true">
+                                    <i class="bi bi-arrow-down-circle"></i>
+                                </span>
+                                <span class="app-highlight__day" id="quietestDayName">-</span>
+                                <span class="app-highlight__count" id="quietestDayCount">0</span>
+                                <span class="app-highlight__meta">turnos (día valle)</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </article>
+        </div>
+        <div class="col-12 col-lg-6">
+            <article class="card app-chart-card h-100">
+                <div class="app-chart-card__header">
+                    <h2 class="app-chart-card__title">
+                        <i class="bi bi-trophy" aria-hidden="true"></i>Médico más ocupado
+                    </h2>
+                </div>
+                <div class="app-chart-card__body d-flex align-items-center justify-content-center">
+                    <div class="dashboard-person">
+                        <span class="dashboard-person__icon" aria-hidden="true">
+                            <i class="bi bi-person-circle"></i>
+                        </span>
+                        <span class="dashboard-person__name" id="busiestMedicName">-</span>
+                        <span class="dashboard-person__count" id="busiestMedicCountDetail">0</span>
+                        <span class="dashboard-person__meta">turnos en el período</span>
+                    </div>
+                </div>
+            </article>
+        </div>
+    </div>
+
+    <!-- Week-over-week trend line chart -->
+    <div class="row g-3 mb-4">
+        <div class="col-12">
+            <article class="card app-chart-card">
+                <div class="app-chart-card__header">
+                    <div>
+                        <h2 class="app-chart-card__title">
+                            <i class="bi bi-graph-up" aria-hidden="true"></i>Comparativa semana a semana
+                        </h2>
+                        <p class="app-chart-card__subtitle">Evolución de turnos totales, ingresados y pendientes por semana</p>
+                    </div>
+                    <div class="btn-group btn-group-sm" role="group" aria-label="Período promedio móvil">
+                        <button type="button" class="btn btn-outline-primary btn-sm ma-period-btn" data-period="2">2 sem</button>
+                        <button type="button" class="btn btn-primary btn-sm ma-period-btn active" data-period="3">3 sem</button>
+                        <button type="button" class="btn btn-outline-primary btn-sm ma-period-btn" data-period="4">4 sem</button>
+                    </div>
+                </div>
+                <div class="app-chart-card__body">
+                    <div class="app-chart app-chart--sm">
+                        <canvas id="weeklyTrendChart" height="240" role="img" aria-label="Gráfico comparativo semana a semana"></canvas>
+                    </div>
+                </div>
+            </article>
+        </div>
+    </div>
+
+    <!-- Weekly / Monthly Summary -->
+    <div class="row g-3 mb-4" id="summarySection">
+        <div class="col-12 col-xl-6">
+            <article class="card app-chart-card h-100">
+                <div class="app-chart-card__header">
+                    <h2 class="app-chart-card__title">
+                        <i class="bi bi-calendar-week" aria-hidden="true"></i>Resumen semanal
+                    </h2>
+                </div>
+                <div class="app-chart-card__body app-chart-card__body--flush">
+                    <div class="table-responsive">
+                        <table class="table table-hover table-sm app-table mb-0" id="weeklySummaryTable">
+                            <thead class="table-light">
+                                <tr>
+                                    <th>Semana</th>
+                                    <th>Total</th>
+                                    <th class="text-nowrap">Vs. ant.</th>
+                                    <th class="text-nowrap">Prom. móvil</th>
+                                    <th>Ingresados</th>
+                                    <th>Pend.</th>
+                                    <th class="text-nowrap">Prom./día</th>
+                                    <th>Días</th>
+                                    <th>Día pico</th>
+                                </tr>
+                            </thead>
+                            <tbody id="weeklySummaryBody">
+                                <tr><td colspan="9" class="text-center text-muted">Cargando...</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </article>
+        </div>
+        <div class="col-12 col-xl-6">
+            <article class="card app-chart-card h-100">
+                <div class="app-chart-card__header">
+                    <div>
+                        <h2 class="app-chart-card__title">
+                            <i class="bi bi-calendar-month" aria-hidden="true"></i>Resumen mensual
+                        </h2>
+                    </div>
+                    <div class="btn-group btn-group-sm" role="group" aria-label="Período promedio móvil mensual">
+                        <button type="button" class="btn btn-primary btn-sm ma-monthly-btn active" data-period="2">2m</button>
+                        <button type="button" class="btn btn-outline-primary btn-sm ma-monthly-btn" data-period="3">3m</button>
+                    </div>
+                </div>
+                <div class="app-chart-card__body app-chart-card__body--flush">
+                    <div class="table-responsive">
+                        <table class="table table-hover table-sm app-table mb-0" id="monthlySummaryTable">
+                            <thead class="table-light">
+                                <tr>
+                                    <th>Mes</th>
+                                    <th>Total</th>
+                                    <th class="text-nowrap">Vs. ant.</th>
+                                    <th class="text-nowrap">Prom. móvil</th>
+                                    <th>Ingresados</th>
+                                    <th>Pend.</th>
+                                    <th class="text-nowrap">Prom./día</th>
+                                    <th>Días</th>
+                                    <th>Día pico</th>
+                                </tr>
+                            </thead>
+                            <tbody id="monthlySummaryBody">
+                                <tr><td colspan="9" class="text-center text-muted">Cargando...</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </article>
+        </div>
+    </div>
+
+    <!-- Chart Row 3: Per medic per day (heatmap style) -->
+    <div class="row g-3 mb-4">
+        <div class="col-12">
+            <article class="card app-chart-card">
+                <div class="app-chart-card__header">
+                    <h2 class="app-chart-card__title">
+                        <i class="bi bi-bar-chart-steps" aria-hidden="true"></i>Turnos por médico y día
+                    </h2>
+                </div>
+                <div class="app-chart-card__body">
+                    <div class="app-chart app-chart--lg">
+                        <canvas id="turnsPerMedicPerDayChart" height="320" role="img" aria-label="Gráfico de turnos por médico y día"></canvas>
+                    </div>
+                </div>
+            </article>
+        </div>
+    </div>
+
+    <!-- Data Table -->
+    <div class="row g-3">
+        <div class="col-12">
+            <article class="card app-chart-card">
+                <div class="app-chart-card__header">
+                    <h2 class="app-chart-card__title">
+                        <i class="bi bi-table" aria-hidden="true"></i>Detalle por día
+                    </h2>
+                    <button id="btnExportDashboard" type="button" class="btn btn-sm btn-outline-primary">
+                        <i class="bi bi-download" aria-hidden="true"></i>Exportar
+                    </button>
+                </div>
+                <div class="app-chart-card__body app-chart-card__body--flush">
+                    <div class="app-table-scroll table-responsive">
+                        <table class="table table-hover table-sm app-table mb-0" id="dashboardTable">
+                            <thead class="table-light">
+                                <tr>
+                                    <th>Fecha</th>
+                                    <th>Turnos</th>
+                                    <th>Ingresados</th>
+                                    <th>Pendientes</th>
+                                    <th>Médico más cargado</th>
+                                    <th>Turnos</th>
+                                </tr>
+                            </thead>
+                            <tbody id="dashboardTableBody">
+                                <tr><td colspan="6" class="text-center text-muted">Cargando datos...</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </article>
+        </div>
+    </div>
+</div>
+
+@section scripts {
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+    <script src="~/js/dashboard.js" asp-append-version="true"></script>
+}
