@@ -400,6 +400,12 @@ app.UseAuthorization();
 
 app.MapHub<TurnsTableHub>("/TurnsTableHub");
 
+app.MapGet("/", (DemoModeService demoMode) =>
+{
+    return Results.Redirect(demoMode.IsEnabled ? "/demo" : "/Home/Index");
+})
+.AllowAnonymous();
+
 app.MapControllerRoute(
     name: "default",
     pattern: "{controller=Home}/{action=Index}/{id?}");
