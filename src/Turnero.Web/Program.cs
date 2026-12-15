@@ -1,5 +1,6 @@
 
 using System.Threading.RateLimiting;
+using Microsoft.AspNetCore.HttpOverrides;
 using Turnero.Infrastructure.Data;
 using Turnero.Web.Demo;
 
@@ -175,6 +176,10 @@ builder.Services.AddCors(options =>
 });
 #endregion
 
+#region Forwarded Headers
+builder.Services.Configure<ForwardedHeadersOptions>(ForwardedHeadersConfiguration.Configure);
+#endregion
+
 #region Rate Limiting
 builder.Services.AddRateLimiter(options =>
 {
@@ -338,6 +343,8 @@ Directory.SetCurrentDirectory(app.Environment.ContentRootPath);
 #endregion
 
 #region Middleware Pipeline
+
+app.UseForwardedHeaders();
 
 QuestPDF.Settings.License = QuestPDF.Infrastructure.LicenseType.Community;
 
